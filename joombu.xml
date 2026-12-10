@@ -35,6 +35,21 @@
     <language tag="sv-SE">sv-SE/sv-SE.plg_editors-xtd_joombu.ini</language>
     <language tag="sv-SE">sv-SE/sv-SE.plg_editors-xtd_joombu.sys.ini</language>
   </languages>
+  <config>
+    <fields name="params">
+      <fieldset name="basic">
+        <field name="insertmode" type="list" default="tag" label="PLG_JOOMBU_FIELD_INSERTMODE" description="PLG_JOOMBU_FIELD_INSERTMODE_DESC">
+          <option value="tag">PLG_JOOMBU_MODE_TAG</option>
+          <option value="url">PLG_JOOMBU_MODE_URL</option>
+        </field>
+        <field name="imagetype" type="list" default="thumbnail" label="PLG_JOOMBU_FIELD_IMAGETYPE" description="PLG_JOOMBU_FIELD_IMAGETYPE_DESC">
+          <option value="thumbnail">PLG_JOOMBU_TYPE_THUMBNAIL</option>
+          <option value="detail">PLG_JOOMBU_TYPE_DETAIL</option>
+          <option value="original">PLG_JOOMBU_TYPE_ORIGINAL</option>
+        </field>
+      </fieldset>
+    </fields>
+  </config>
   <changelogurl>https://raw.githubusercontent.com/Tazzios/JoomBu/master/changelog.xml</changelogurl>
   <updateservers>
     <server type="extension" priority="1" name="JoomBu">https://raw.githubusercontent.com/Tazzios/JoomBu/master/updates.xml</server>

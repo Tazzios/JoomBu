@@ -17,19 +17,19 @@ use Joomla\DI\ServiceProviderInterface;
 use Joomla\Event\DispatcherInterface;
 
 return new class () implements ServiceProviderInterface {
-    public function register(Container $container): void
-    {
-        $container->set(
-            PluginInterface::class,
-            function (Container $container) {
-                $plugin = new Joombu(
-                    $container->get(DispatcherInterface::class),
-                    (array) PluginHelper::getPlugin('editors-xtd', 'joombu')
-                );
-                $plugin->setApplication(Factory::getApplication());
-
-                return $plugin;
-            }
+  public function register(Container $container): void
+  {
+    $container->set(
+      PluginInterface::class,
+      function (Container $container) {
+        $plugin = new Joombu(
+          $container->get(DispatcherInterface::class),
+          (array) PluginHelper::getPlugin('editors-xtd', 'joombu')
         );
-    }
+        $plugin->setApplication(Factory::getApplication());
+
+        return $plugin;
+      }
+    );
+  }
 };

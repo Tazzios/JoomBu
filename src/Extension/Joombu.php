@@ -11,98 +11,72 @@ namespace Joomgallery\Plugin\EditorsXtd\Joombu\Extension;
 \defined('_JEXEC') or die;
 
 use Joomla\CMS\Editor\Button\Button;
+use Joomla\CMS\Event\Editor\EditorButtonsSetupEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
-use Joomla\CMS\Session\Session;
 use Joomla\Event\SubscriberInterface;
-use Joomla\CMS\Event\Editor\EditorButtonsSetupEvent;
-use Joomla\CMS\Event\Plugin\AjaxEvent;
 
 /**
  * Editor button to insert JoomGallery images into content.
  */
 final class Joombu extends CMSPlugin implements SubscriberInterface
 {
-    protected $autoloadLanguage = true;
+  protected $autoloadLanguage = true;
 
-    public static function getSubscribedEvents(): array
-    {
-        return [
-            'onEditorButtonsSetup' => 'onEditorButtonsSetup',
-            'onAjaxJoombu'         => 'onAjaxJoombu',
-        ];
+  public static function getSubscribedEvents(): array
+  {
+    return [
+      'onEditorButtonsSetup' => 'onEditorButtonsSetup',
+    ];
+  }
+
+  /**
+   * Registers the button.
+   */
+  public function onEditorButtonsSetup(EditorButtonsSetupEvent $event): void
+  {
+    if (\in_array($this->_name, $event->getDisabledButtons())) {
+      return;
     }
 
-    /**
-     * Registers the button.
-     */
-    public function onEditorButtonsSetup(EditorButtonsSetupEvent $event): void
-    {
-        if (\in_array($this->_name, $event->getDisabledButtons())) {
-            return;
-        }
+    $app = $this->getApplication();
 
-        $app = $this->getApplication();
-
-        if (!$app->getIdentity()->id) {
-            return;
-        }
-
-        $token = Session::getFormToken();
-        $wa    = $app->getDocument()->getWebAssetManager();
-
-        $wa->registerAndUseScript('plg_editors-xtd_joombu', 'plg_editors-xtd_joombu/joombu.js', ['version' => 'auto'], ['type' => 'module'], ['core', 'joomla.dialog', 'editor-api']);
-
-        $app->getDocument()->addScriptOptions('plg_editors-xtd_joombu', [
-            'modal' => 'index.php?option=com_joomgallery&view=images&layout=modal&tmpl=component&required=1&list[fullordering]=a.id+DESC&list[limit]=20&filter[published]=1',
-            'ajax'  => 'index.php?option=com_ajax&plugin=joombu&group=editors-xtd&format=json&' . $token . '=1',
-            'title' => Text::_('PLG_JOOMBU_LABEL'),
-            'upload'   => $app->isClient('administrator') ? 'index.php?option=com_joomgallery&view=image&layout=upload&tmpl=component' : '',
-            'category' => $app->isClient('administrator') ? 'index.php?option=com_joomgallery&task=category.add&tmpl=component' : '',
-            'text'     => [
-                'images'   => Text::_('PLG_JOOMBU_IMAGES'),
-                'upload'   => Text::_('PLG_JOOMBU_UPLOAD'),
-                'category' => Text::_('PLG_JOOMBU_NEW_CATEGORY'),
-            ],
-        ]);
-
-        $button = new Button(
-            $this->_name,
-            [
-                'action'  => 'joombu',
-                'text'    => Text::_('PLG_JOOMBU_LABEL'),
-                'icon'    => 'pictures',
-                'name'    => $this->_type . '_' . $this->_name,
-            ]
-        );
-
-        $event->getButtonsRegistry()->add($button);
+    if (!$app->getIdentity()->id) {
+      return;
     }
 
-    /**
-     * com_ajax handler: returns the URL of an image of the given type.
-     */
-    public function onAjaxJoombu(AjaxEvent $event): void
-    {
-        $app = $this->getApplication();
+    $wa = $app->getDocument()->getWebAssetManager();
 
-        if (!Session::checkToken('get') || !$app->getIdentity()->id) {
-            $event->addResult(['error' => 'Access denied']);
+    $wa->registerAndUseScript('plg_editors-xtd_joombu', 'plg_editors-xtd_joombu/joombu.js', ['version' => 'auto'], ['type' => 'module'], ['core', 'joomla.dialog', 'editor-api']);
 
-            return;
-        }
+    $app->getDocument()->addScriptOptions('plg_editors-xtd_joombu', [
+      'modal' => 'index.php?option=com_joomgallery&view=images&layout=modal&tmpl=component&required=1&list[fullordering]=a.id+DESC&list[limit]=20&filter[published]=1',
+      'title' => Text::_('PLG_JOOMBU_LABEL'),
+      'type'  => $this->params->get('imagetype', 'thumbnail'),
+      'mode'  => $this->params->get('insertmode', 'tag'),
+      'upload'   => $app->isClient('administrator') ? 'index.php?option=com_joomgallery&view=image&layout=upload&tmpl=component' : '',
+      'category' => $app->isClient('administrator') ? 'index.php?option=com_joomgallery&task=category.add&tmpl=component' : '',
+      'text'     => [
+        'images'   => Text::_('PLG_JOOMBU_IMAGES'),
+        'upload'   => Text::_('PLG_JOOMBU_UPLOAD'),
+        'category' => Text::_('PLG_JOOMBU_NEW_CATEGORY'),
+        'size'     => Text::_('PLG_JOOMBU_FIELD_IMAGETYPE'),
+        'thumbnail' => Text::_('PLG_JOOMBU_TYPE_THUMBNAIL'),
+        'detail'   => Text::_('PLG_JOOMBU_TYPE_DETAIL'),
+        'original' => Text::_('PLG_JOOMBU_TYPE_ORIGINAL'),
+      ],
+    ]);
 
-        $id   = $app->getInput()->getInt('id');
-        $type = $app->getInput()->getCmd('type', 'detail');
+    $button = new Button(
+      $this->_name,
+      [
+        'action'  => 'joombu',
+        'text'    => Text::_('PLG_JOOMBU_LABEL'),
+        'icon'    => 'pictures',
+        'name'    => $this->_type . '_' . $this->_name,
+      ]
+    );
 
-        try {
-            $url = \Joomgallery\Component\Joomgallery\Administrator\Helper\JoomHelper::getImg($id, $type, true, true);
-        } catch (\Throwable $e) {
-            $event->addResult(['error' => $e->getMessage()]);
-
-            return;
-        }
-
-        $event->addResult(['url' => $url]);
-    }
+    $event->getButtonsRegistry()->add($button);
+  }
 }
