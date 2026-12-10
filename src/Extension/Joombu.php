@@ -8,7 +8,7 @@
 
 namespace Joomgallery\Plugin\EditorsXtd\Joombu\Extension;
 
-\defined('_JEXEC') or die;
+\defined('_JEXEC') || die;
 
 use Joomla\CMS\Editor\Button\Button;
 use Joomla\CMS\Event\Editor\EditorButtonsSetupEvent;

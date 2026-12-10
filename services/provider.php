@@ -6,7 +6,7 @@
  * @license    GNU General Public License version 2 or later
  */
 
-\defined('_JEXEC') or die;
+\defined('_JEXEC') || die;
 
 use Joomgallery\Plugin\EditorsXtd\Joombu\Extension\Joombu;
 use Joomla\CMS\Extension\PluginInterface;
