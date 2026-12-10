@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<extension version="3.0" type="plugin" group="editors-xtd" method="upgrade">
+<extension type="plugin" group="editors-xtd" method="upgrade">
   <name>PLG_JOOMBU</name>
   <author>JoomGallery::ProjectTeam</author>
   <creationDate>2019/04/01</creationDate>
-  <copyright>Copyright (C) 2011 - 2019 Open Source Matters. All rights reserved.</copyright>
+  <copyright>Copyright (C) 2011 - 2026 JoomGallery::ProjectTeam. All rights reserved.</copyright>
   <license>http://www.gnu.org/licenses/gpl-2.0.html GNU/GPL</license>
   <authorEmail>team@joomgalleryfriends.net</authorEmail>
   <authorUrl>www.joomgalleryfriends.net</authorUrl>
   <version>3.2.1</version>
   <description>PLG_JOOMBU_DESC</description>
+  <namespace path="src">Joomgallery\Plugin\EditorsXtd\Joombu</namespace>
   <files>
-    <filename plugin="joombu">joombu.php</filename>
+    <folder plugin="joombu">services</folder>
+    <folder>src</folder>
   </files>
+  <media destination="plg_editors-xtd_joombu" folder="media">
+    <folder>js</folder>
+  </media>
   <languages folder="language">
     <language tag="en-GB">en-GB/en-GB.plg_editors-xtd_joombu.ini</language>
     <language tag="en-GB">en-GB/en-GB.plg_editors-xtd_joombu.sys.ini</language>
@@ -30,17 +35,8 @@
     <language tag="sv-SE">sv-SE/sv-SE.plg_editors-xtd_joombu.ini</language>
     <language tag="sv-SE">sv-SE/sv-SE.plg_editors-xtd_joombu.sys.ini</language>
   </languages>
-  <!--<config>
-    <fields name="params">
-      <fieldset name="basic">
-        <field name="extended" type="radio" default="1" label="PLG_JOOMBU_FIELD_EXTENDED" description="PLG_JOOMBU_FIELD_EXTENDED_DESCRIPTION" class="btn-group">
-          <option value="0">JNO</option>
-          <option value="1">JYES</option>
-        </field>
-      </fieldset>
-    </fields>
-  </config>-->
+  <changelogurl>https://raw.githubusercontent.com/Tazzios/JoomBu/master/changelog.xml</changelogurl>
   <updateservers>
-    <server type="collection" priority="1" name="JoomGallery Update Service">https://www.joomgalleryfriends.net/components/com_newversion/xml/extensions3.xml</server>
+    <server type="extension" priority="1" name="JoomBu">https://raw.githubusercontent.com/Tazzios/JoomBu/master/updates.xml</server>
   </updateservers>
 </extension>
