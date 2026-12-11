@@ -37,7 +37,7 @@
   </languages>
   <config>
     <fields name="params">
-      <fieldset name="images" label="PLG_JOOMBU_TAB_IMAGES">
+      <fieldset name="images" label="PLG_JOOMBU_TAB_IMAGES" description="PLG_JOOMBU_TAB_IMAGES_DESC">
         <field name="insertmode" type="list" default="tag" label="PLG_JOOMBU_FIELD_INSERTMODE" description="PLG_JOOMBU_FIELD_INSERTMODE_DESC">
           <option value="tag">PLG_JOOMBU_MODE_TAG</option>
           <option value="url">PLG_JOOMBU_MODE_URL</option>
