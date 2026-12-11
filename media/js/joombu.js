@@ -170,7 +170,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       bar.id = 'joombu-cat-bar';
       bar.className = 'd-flex flex-wrap align-items-center gap-3 p-2 border-top bg-body';
       bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:1000;';
-      [['joombu-columns', text.columns], ['joombu-limit', text.limit]].forEach(([id, label]) => {
+      [['joombu-columns', text.columns], ['joombu-top', text.top], ['joombu-limit', text.limit]].forEach(([id, label]) => {
         const wrap = doc.createElement('div');
         wrap.className = 'd-flex align-items-center gap-2';
         const l = doc.createElement('label');
@@ -190,8 +190,20 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
         select(doc, 'joombu-sort', text.sort, sortKeys.map((k) => [k, k ? text[`sort_${k}`] : text.sort_default]), '', () => {}),
         select(doc, 'joombu-dir', text.dir, [['asc', text.dir_asc], ['desc', text.dir_desc]], 'asc', () => {})
       );
+      const shuffleWrap = doc.createElement('div');
+      shuffleWrap.className = 'form-check';
+      const shuffle = doc.createElement('input');
+      shuffle.type = 'checkbox';
+      shuffle.id = 'joombu-shuffle';
+      shuffle.className = 'form-check-input';
+      const shuffleLabel = doc.createElement('label');
+      shuffleLabel.htmlFor = 'joombu-shuffle';
+      shuffleLabel.className = 'form-check-label';
+      shuffleLabel.textContent = text.shuffle;
+      shuffleWrap.append(shuffle, shuffleLabel);
+      bar.appendChild(shuffleWrap);
       doc.body.appendChild(bar);
-      doc.body.style.paddingBottom = '70px';
+      doc.body.style.paddingBottom = '110px';
     }
 
     doc.querySelectorAll('.button-select[data-category-value]:not([data-joombu])').forEach((el) => {
@@ -206,8 +218,19 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
           opts.push(`columns=${columns}`);
         }
 
+        const top = parseInt(doc.getElementById('joombu-top').value, 10);
+
         if (limit > 0) {
           opts.push(`limit=${limit}`);
+        }
+
+        // top: first X of the sorted list. shuffle: shuffles what is left after top. limit: shows Y of that.
+        if (top > 0) {
+          opts.push(`top=${top}`);
+        }
+
+        if (doc.getElementById('joombu-shuffle').checked) {
+          opts.push('shuffle=1');
         }
 
         const sort = doc.getElementById('joombu-sort').value;
