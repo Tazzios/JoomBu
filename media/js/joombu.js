@@ -7,6 +7,9 @@ import JoomlaDialog from 'joomla.dialog';
 
 const options = Joomla.getOptions('plg_editors-xtd_joombu') || {};
 const text = options.text || {};
+// Image types of JoomGallery (administrators can add their own).
+const types = options.types && options.types.length ? options.types : ['thumbnail', 'detail', 'original'];
+const typeLabel = (t) => text[t] || t;
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -145,7 +148,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     bar.className = 'd-flex flex-wrap align-items-end gap-3 px-3 py-2 border-top bg-body shadow';
     bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:1000;';
     bar.append(
-      select(doc, 'joombu-size', text.size, ['thumbnail', 'detail', 'original'].map((t) => [t, text[t]]), type, (v) => { type = v; }),
+      select(doc, 'joombu-size', text.size, types.map((t) => [t, typeLabel(t)]), type, (v) => { type = v; }),
       select(doc, 'joombu-align', text.align, ['none', 'left', 'right', 'center'].map((a) => [a, text[`align_${a}`]]), align, (v) => { align = v; })
     );
     [['joombu-width', text.width, width, (v) => { width = v; }], ['joombu-height', text.height, height, (v) => { height = v; }]].forEach(([id, label, value, set]) => {
@@ -309,7 +312,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       );
 
       display.append(
-        select(doc, 'joombu-cat-type', text.size, [['', text.type_default], ...['thumbnail', 'detail', 'original'].map((t) => [t, text[t]])], def.type || '', () => {}),
+        select(doc, 'joombu-cat-type', text.size, [['', text.type_default], ...types.map((t) => [t, typeLabel(t)])], def.type || '', () => {}),
         numberField(doc, 'joombu-limit', text.limit),
         numberField(doc, 'joombu-columns', text.columns)
       );

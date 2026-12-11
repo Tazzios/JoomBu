@@ -12,8 +12,10 @@ namespace Joomgallery\Plugin\EditorsXtd\Joombu\Extension;
 
 use Joomla\CMS\Editor\Button\Button;
 use Joomla\CMS\Event\Editor\EditorButtonsSetupEvent;
+use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Plugin\CMSPlugin;
+use Joomla\Database\DatabaseInterface;
 use Joomla\Event\SubscriberInterface;
 
 /**
@@ -52,6 +54,7 @@ final class Joombu extends CMSPlugin implements SubscriberInterface
     $app->getDocument()->addScriptOptions('plg_editors-xtd_joombu', [
       'modal' => 'index.php?option=com_joomgallery&view=images&layout=modal&tmpl=component&required=1&list[fullordering]=a.id+DESC&list[limit]=20&filter[published]=1',
       'title' => Text::_('PLG_JOOMBU_LABEL'),
+      'types' => $this->getImageTypes(),
       'type'  => $this->params->get('imagetype', 'thumbnail'),
       'mode'  => $this->params->get('insertmode', 'tag'),
       'align' => $this->params->get('align', 'none'),
@@ -124,5 +127,26 @@ final class Joombu extends CMSPlugin implements SubscriberInterface
     );
 
     $event->getButtonsRegistry()->add($button);
+  }
+
+  /**
+   * Image types of JoomGallery, administrators can add their own.
+   *
+   * @return  string[]
+   */
+  private function getImageTypes(): array
+  {
+    try {
+      $db    = Factory::getContainer()->get(DatabaseInterface::class);
+      $query = $db->getQuery(true)
+        ->select($db->quoteName('typename'))
+        ->from($db->quoteName('#__joomgallery_img_types'))
+        ->order($db->quoteName('ordering'));
+      $types = $db->setQuery($query)->loadColumn();
+    } catch (\Throwable $e) {
+      $types = [];
+    }
+
+    return $types ?: ['thumbnail', 'detail', 'original'];
   }
 }

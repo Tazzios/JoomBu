@@ -42,11 +42,7 @@
           <option value="tag">PLG_JOOMBU_MODE_TAG</option>
           <option value="url">PLG_JOOMBU_MODE_URL</option>
         </field>
-        <field name="imagetype" type="list" default="thumbnail" label="PLG_JOOMBU_FIELD_IMAGETYPE" description="PLG_JOOMBU_FIELD_IMAGETYPE_DESC">
-          <option value="thumbnail">PLG_JOOMBU_TYPE_THUMBNAIL</option>
-          <option value="detail">PLG_JOOMBU_TYPE_DETAIL</option>
-          <option value="original">PLG_JOOMBU_TYPE_ORIGINAL</option>
-        </field>
+        <field name="imagetype" type="sql" default="thumbnail" label="PLG_JOOMBU_FIELD_IMAGETYPE" description="PLG_JOOMBU_FIELD_IMAGETYPE_DESC" query="SELECT typename AS value, typename AS text FROM #__joomgallery_img_types ORDER BY ordering" />
         <field name="width" type="number" min="0" default="" label="PLG_JOOMBU_WIDTH" description="PLG_JOOMBU_WIDTH_DESC" />
         <field name="height" type="number" min="0" default="" label="PLG_JOOMBU_HEIGHT" description="PLG_JOOMBU_HEIGHT_DESC" />
         <field name="align" type="list" default="none" label="PLG_JOOMBU_FIELD_ALIGN" description="PLG_JOOMBU_FIELD_ALIGN_DESC">
@@ -85,11 +81,8 @@
           <option value="0">JNO</option>
           <option value="1">JYES</option>
         </field>
-        <field name="cat_type" type="list" default="" label="PLG_JOOMBU_FIELD_IMAGETYPE">
+        <field name="cat_type" type="sql" default="" label="PLG_JOOMBU_FIELD_IMAGETYPE" query="SELECT typename AS value, typename AS text FROM #__joomgallery_img_types ORDER BY ordering">
           <option value="">PLG_JOOMBU_TYPE_DEFAULT</option>
-          <option value="thumbnail">PLG_JOOMBU_TYPE_THUMBNAIL</option>
-          <option value="detail">PLG_JOOMBU_TYPE_DETAIL</option>
-          <option value="original">PLG_JOOMBU_TYPE_ORIGINAL</option>
         </field>
         <field name="cat_limit" type="number" min="0" default="" label="PLG_JOOMBU_LIMIT" />
         <field name="cat_columns" type="number" min="0" default="" label="PLG_JOOMBU_COLUMNS" />
