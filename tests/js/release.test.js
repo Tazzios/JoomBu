@@ -83,7 +83,7 @@ test('update-xml keeps old entries and adds the new version', () => {
   assert.match(out, /<element>joombu<\/element>\s*<type>plugin<\/type>\s*<folder>editors-xtd<\/folder>/);
   assert.match(out, /releases\/download\/v1\.7\.0\/plg_editors-xtd_joombu_1\.7\.0\.zip/);
   assert.match(out, /<sha256>(ab){32}<\/sha256>/);
-  assert.match(out, /<changelogurl>https:\/\/raw\.githubusercontent\.com\/Tazzios\/JoomBu\/master\/changelog\.xml<\/changelogurl>/);
+  assert.match(out, /<changelogurl>https:\/\/raw\.githubusercontent\.com\/Tazzios\/JoomBu\/main\/changelog\.xml<\/changelogurl>/);
   // Running it again replaces the entry instead of adding it twice.
   assert.equal(addUpdate(out, '1.7.0', 'ab'.repeat(32)), out);
   assert.match(out, /<\/updates>\n$/);
@@ -115,7 +115,7 @@ test('changelog.xml contains plain text, no markdown', () => {
 
 test('the manifest points to changelog.xml and the update server', () => {
   const manifest = read('joombu.xml');
-  assert.match(manifest, /<changelogurl>https:\/\/raw\.githubusercontent\.com\/Tazzios\/JoomBu\/master\/changelog\.xml<\/changelogurl>/);
-  assert.match(manifest, /master\/updates\.xml<\/server>/);
+  assert.match(manifest, /<changelogurl>https:\/\/raw\.githubusercontent\.com\/Tazzios\/JoomBu\/main\/changelog\.xml<\/changelogurl>/);
+  assert.match(manifest, /main\/updates\.xml<\/server>/);
   assert.match(read('changelog.xml'), /<changelogs>/);
 });
