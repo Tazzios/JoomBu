@@ -9,7 +9,6 @@ const options = Joomla.getOptions('plg_editors-xtd_joombu') || {};
 const text = options.text || {};
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-const norm = (s) => String(s).toLowerCase().replace(/\.[a-z0-9]{2,5}$/, '').replace(/[^a-z0-9]/g, '');
 
 // Classes for the 'article image' output, per alignment.
 const IMG_CLASS = { left: 'float-start me-3 mb-2', right: 'float-end ms-3 mb-2', center: 'mx-auto d-block' };
@@ -164,62 +163,6 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     window.sessionStorage.setItem(filterKey, JSON.stringify(data));
   };
 
-  // Warns when an image with the same name seems to be uploaded already.
-  const checkDuplicates = async (doc, files) => {
-    const found = [];
-
-    for (const file of files) {
-      const base = file.name.replace(/\.[a-z0-9]{2,5}$/i, '');
-      // eslint-disable-next-line no-await-in-loop
-      const html = await (await fetch(`${options.modal}&filter[search]=${encodeURIComponent(base)}&list[limit]=10`, { credentials: 'same-origin' })).text();
-      const list = new DOMParser().parseFromString(html, 'text/html');
-
-      list.querySelectorAll('.button-select[data-image-value]').forEach((a) => {
-        if (a.dataset.imageValue !== '0' && norm(a.dataset.imageTitle || '') === norm(file.name)) {
-          found.push(`${file.name} (ID ${a.dataset.imageValue})`);
-        }
-      });
-    }
-
-    let box = doc.getElementById('joombu-dup');
-
-    if (!found.length) {
-      if (box) {
-        box.remove();
-      }
-
-      return;
-    }
-
-    if (!box) {
-      box = doc.createElement('div');
-      box.id = 'joombu-dup';
-      box.className = 'alert alert-warning m-2';
-      box.setAttribute('role', 'alert');
-      doc.body.insertBefore(box, doc.body.firstChild);
-    }
-
-    box.textContent = `${text.duplicate}: ${found.join(', ')}`;
-  };
-
-  const hookUpload = (doc) => {
-    if (doc.documentElement.dataset.joombuDup) {
-      return;
-    }
-
-    doc.documentElement.dataset.joombuDup = '1';
-    doc.addEventListener('change', (e) => {
-      if (e.target && e.target.type === 'file' && e.target.files.length) {
-        checkDuplicates(doc, [...e.target.files]);
-      }
-    }, true);
-    doc.addEventListener('drop', (e) => {
-      if (e.dataTransfer && e.dataTransfer.files.length) {
-        checkDuplicates(doc, [...e.dataTransfer.files]);
-      }
-    }, true);
-  };
-
   const hook = () => {
     const frame = dialog.querySelector('iframe');
     const doc = frame && frame.contentDocument;
@@ -227,8 +170,6 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     if (!doc || !doc.body) {
       return;
     }
-
-    hookUpload(doc);
 
     // Image list only.
     if (!doc.getElementById('imageList')) {

@@ -72,7 +72,6 @@ final class Joombu extends CMSPlugin implements SubscriberInterface
         'align_left'   => Text::_('PLG_JOOMBU_ALIGN_LEFT'),
         'align_right'  => Text::_('PLG_JOOMBU_ALIGN_RIGHT'),
         'align_center' => Text::_('PLG_JOOMBU_ALIGN_CENTER'),
-        'duplicate'    => Text::_('PLG_JOOMBU_DUPLICATE'),
       ],
     ]);
 
