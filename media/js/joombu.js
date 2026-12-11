@@ -164,33 +164,43 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
   };
 
   // Category list: bar with the tag options, a click on a category inserts {joomgallerycat:ID ...}.
+  // First row: which images (sort, top, shuffle). Second row: how they are shown (maximum images, columns).
   let refresh = () => {};
+
+  const numberField = (doc, id, label) => {
+    const wrap = doc.createElement('div');
+    wrap.className = 'd-flex align-items-center gap-2';
+    const l = doc.createElement('label');
+    l.htmlFor = id;
+    l.textContent = label;
+    const input = doc.createElement('input');
+    input.type = 'number';
+    input.min = '1';
+    input.id = id;
+    input.className = 'form-control w-auto';
+    input.style.width = '6em';
+    wrap.append(l, input);
+
+    return wrap;
+  };
 
   const hookCategories = (doc) => {
     if (!doc.getElementById('joombu-cat-bar')) {
       const bar = doc.createElement('div');
       bar.id = 'joombu-cat-bar';
-      bar.className = 'd-flex flex-wrap align-items-center gap-3 p-2 border-top bg-body';
+      bar.className = 'p-2 border-top bg-body';
       bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:1000;';
-      [['joombu-columns', text.columns], ['joombu-top', text.top], ['joombu-limit', text.limit]].forEach(([id, label]) => {
-        const wrap = doc.createElement('div');
-        wrap.className = 'd-flex align-items-center gap-2';
-        const l = doc.createElement('label');
-        l.htmlFor = id;
-        l.textContent = label;
-        const input = doc.createElement('input');
-        input.type = 'number';
-        input.min = '1';
-        input.id = id;
-        input.className = 'form-control w-auto';
-        input.style.width = '6em';
-        wrap.append(l, input);
-        bar.appendChild(wrap);
-      });
+      const rowClass = 'd-flex flex-wrap align-items-center gap-3 mb-2';
+      const selection = doc.createElement('div');
+      selection.className = rowClass;
+      const display = doc.createElement('div');
+      display.className = rowClass;
+
       const sortKeys = ['', 'ordering', 'title', 'date', 'created', 'id', 'hits', 'downloads', 'random'];
-      bar.append(
+      selection.append(
         select(doc, 'joombu-sort', text.sort, sortKeys.map((k) => [k, k ? text[`sort_${k}`] : text.sort_default]), '', () => refresh()),
-        select(doc, 'joombu-dir', text.dir, [['asc', text.dir_asc], ['desc', text.dir_desc]], 'asc', () => {})
+        select(doc, 'joombu-dir', text.dir, [['asc', text.dir_asc], ['desc', text.dir_desc]], 'asc', () => {}),
+        numberField(doc, 'joombu-top', text.top)
       );
       const shuffleWrap = doc.createElement('div');
       shuffleWrap.className = 'form-check';
@@ -203,17 +213,20 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       shuffleLabel.className = 'form-check-label';
       shuffleLabel.textContent = text.shuffle;
       shuffleWrap.append(shuffle, shuffleLabel);
-      bar.appendChild(shuffleWrap);
+      selection.appendChild(shuffleWrap);
+
+      display.append(numberField(doc, 'joombu-limit', text.limit), numberField(doc, 'joombu-columns', text.columns));
+
       const warn = doc.createElement('div');
       warn.id = 'joombu-warn';
-      warn.className = 'text-warning small w-100';
-      bar.appendChild(warn);
+      warn.className = 'text-warning small';
+      display.appendChild(warn);
+      bar.append(selection, display);
 
       // Switch off options that do nothing for the chosen sorting and warn about limit above top.
       refresh = () => {
         const sortValue = doc.getElementById('joombu-sort').value;
-        const dirOff = sortValue === '' || sortValue === 'random';
-        doc.getElementById('joombu-dir').disabled = dirOff;
+        doc.getElementById('joombu-dir').disabled = sortValue === '' || sortValue === 'random';
         doc.getElementById('joombu-shuffle').disabled = sortValue === 'random';
 
         if (sortValue === 'random') {
@@ -226,8 +239,8 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       };
 
       doc.body.appendChild(bar);
-      doc.body.style.paddingBottom = '110px';
-      ['joombu-top', 'joombu-limit'].forEach((id) => doc.getElementById(id) && doc.getElementById(id).addEventListener('input', refresh));
+      doc.body.style.paddingBottom = '130px';
+      ['joombu-top', 'joombu-limit'].forEach((id) => doc.getElementById(id).addEventListener('input', refresh));
       refresh();
     }
 
@@ -235,38 +248,34 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       el.setAttribute('data-joombu', '1');
       el.addEventListener('click', (e) => {
         e.preventDefault();
+        const val = (id) => parseInt(doc.getElementById(id).value, 10);
         const opts = [];
-        const columns = parseInt(doc.getElementById('joombu-columns').value, 10);
-        const limit = parseInt(doc.getElementById('joombu-limit').value, 10);
-
-        if (columns > 0) {
-          opts.push(`columns=${columns}`);
-        }
-
-        const top = parseInt(doc.getElementById('joombu-top').value, 10);
-
-        if (limit > 0) {
-          opts.push(`limit=${limit}`);
-        }
-
-        // top: the first X images of the sorted list. shuffle: shuffles that top. limit: shows Y of it.
-        if (top > 0) {
-          opts.push(`top=${top}`);
-        }
-
-        if (doc.getElementById('joombu-shuffle').checked) {
-          opts.push('shuffle=1');
-        }
-
         const sort = doc.getElementById('joombu-sort').value;
 
-        // Sorting is applied before the limit. Direction only matters with a sort.
+        // Selection first: sorting, then top (the first X of the sorted list), then shuffle (shuffles that top).
         if (sort) {
           opts.push(`sort=${sort}`);
 
           if (doc.getElementById('joombu-dir').value === 'desc' && sort !== 'random') {
             opts.push('dir=desc');
           }
+        }
+
+        if (val('joombu-top') > 0) {
+          opts.push(`top=${val('joombu-top')}`);
+        }
+
+        if (doc.getElementById('joombu-shuffle').checked) {
+          opts.push('shuffle=1');
+        }
+
+        // Then the display options.
+        if (val('joombu-limit') > 0) {
+          opts.push(`limit=${val('joombu-limit')}`);
+        }
+
+        if (val('joombu-columns') > 0) {
+          opts.push(`columns=${val('joombu-columns')}`);
         }
 
         editor.replaceSelection(`{joomgallerycat:${parseInt(el.getAttribute('data-category-value'), 10)}${opts.length ? ` ${opts.join('|')}` : ''}}`);
