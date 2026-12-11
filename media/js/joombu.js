@@ -272,8 +272,12 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       const display = group(doc, text.group_display);
 
       const sortKeys = ['', 'ordering', 'title', 'date', 'created', 'id', 'hits', 'downloads', 'random'];
+      // Subcategories on a line of its own, first.
+      const subcats = checkField(doc, 'joombu-subcats', text.subcats);
+      subcats.classList.add('w-100');
+      subcats.firstChild.remove();
+      selection.appendChild(subcats);
       selection.append(
-        checkField(doc, 'joombu-subcats', text.subcats),
         select(doc, 'joombu-sort', text.sort, sortKeys.map((k) => [k, k ? text[`sort_${k}`] : text.sort_default]), '', () => refresh()),
         select(doc, 'joombu-dir', text.dir, [['asc', text.dir_asc], ['desc', text.dir_desc]], 'asc', () => {}),
         numberField(doc, 'joombu-top', text.top),
