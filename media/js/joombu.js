@@ -164,6 +164,8 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
   };
 
   // Category list: bar with the tag options, a click on a category inserts {joomgallerycat:ID ...}.
+  let refresh = () => {};
+
   const hookCategories = (doc) => {
     if (!doc.getElementById('joombu-cat-bar')) {
       const bar = doc.createElement('div');
@@ -187,7 +189,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       });
       const sortKeys = ['', 'ordering', 'title', 'date', 'created', 'id', 'hits', 'downloads', 'random'];
       bar.append(
-        select(doc, 'joombu-sort', text.sort, sortKeys.map((k) => [k, k ? text[`sort_${k}`] : text.sort_default]), '', () => {}),
+        select(doc, 'joombu-sort', text.sort, sortKeys.map((k) => [k, k ? text[`sort_${k}`] : text.sort_default]), '', () => refresh()),
         select(doc, 'joombu-dir', text.dir, [['asc', text.dir_asc], ['desc', text.dir_desc]], 'asc', () => {})
       );
       const shuffleWrap = doc.createElement('div');
@@ -202,8 +204,31 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       shuffleLabel.textContent = text.shuffle;
       shuffleWrap.append(shuffle, shuffleLabel);
       bar.appendChild(shuffleWrap);
+      const warn = doc.createElement('div');
+      warn.id = 'joombu-warn';
+      warn.className = 'text-warning small w-100';
+      bar.appendChild(warn);
+
+      // Switch off options that do nothing for the chosen sorting and warn about limit above top.
+      refresh = () => {
+        const sortValue = doc.getElementById('joombu-sort').value;
+        const dirOff = sortValue === '' || sortValue === 'random';
+        doc.getElementById('joombu-dir').disabled = dirOff;
+        doc.getElementById('joombu-shuffle').disabled = sortValue === 'random';
+
+        if (sortValue === 'random') {
+          doc.getElementById('joombu-shuffle').checked = false;
+        }
+
+        const topValue = parseInt(doc.getElementById('joombu-top').value, 10);
+        const limitValue = parseInt(doc.getElementById('joombu-limit').value, 10);
+        warn.textContent = topValue > 0 && limitValue > topValue ? text.warn_limit : '';
+      };
+
+      ['joombu-top', 'joombu-limit'].forEach((id) => doc.getElementById(id) && doc.getElementById(id).addEventListener('input', refresh));
       doc.body.appendChild(bar);
       doc.body.style.paddingBottom = '110px';
+      refresh();
     }
 
     doc.querySelectorAll('.button-select[data-category-value]:not([data-joombu])').forEach((el) => {
