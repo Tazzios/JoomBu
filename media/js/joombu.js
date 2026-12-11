@@ -102,7 +102,8 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
         .filter(([, url]) => url)
         .map(([key, url]) => ({
           label: text[key],
-          className: 'button btn btn-secondary',
+          // Upload and new category change things, so they get their own colour and a gap.
+          className: ['upload', 'category'].includes(key) ? `button btn btn-success${key === 'upload' ? ' ms-3' : ''}` : 'button btn btn-secondary',
           location: 'header',
           onClick: () => {
             dialog.querySelector('iframe').src = url;
