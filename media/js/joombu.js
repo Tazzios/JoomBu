@@ -61,7 +61,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     src: startUrl,
     textHeader: options.title,
     popupButtons: [
-      ...[['images', startUrl], ['upload', options.upload], ['category', options.category]]
+      ...[['images', startUrl], ['categories', options.categories], ['upload', options.upload], ['category', options.category]]
         .filter(([, url]) => url)
         .map(([key, url]) => ({
           label: text[key],
@@ -163,11 +163,65 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     window.sessionStorage.setItem(filterKey, JSON.stringify(data));
   };
 
+  // Category list: bar with the tag options, a click on a category inserts {joomgallerycat:ID ...}.
+  const hookCategories = (doc) => {
+    if (!doc.getElementById('joombu-cat-bar')) {
+      const bar = doc.createElement('div');
+      bar.id = 'joombu-cat-bar';
+      bar.className = 'd-flex flex-wrap align-items-center gap-3 p-2 border-top bg-body';
+      bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:1000;';
+      [['joombu-columns', text.columns], ['joombu-limit', text.limit]].forEach(([id, label]) => {
+        const wrap = doc.createElement('div');
+        wrap.className = 'd-flex align-items-center gap-2';
+        const l = doc.createElement('label');
+        l.htmlFor = id;
+        l.textContent = label;
+        const input = doc.createElement('input');
+        input.type = 'number';
+        input.min = '1';
+        input.id = id;
+        input.className = 'form-control w-auto';
+        input.style.width = '6em';
+        wrap.append(l, input);
+        bar.appendChild(wrap);
+      });
+      doc.body.appendChild(bar);
+      doc.body.style.paddingBottom = '70px';
+    }
+
+    doc.querySelectorAll('.button-select[data-category-value]:not([data-joombu])').forEach((el) => {
+      el.setAttribute('data-joombu', '1');
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        const opts = [];
+        const columns = parseInt(doc.getElementById('joombu-columns').value, 10);
+        const limit = parseInt(doc.getElementById('joombu-limit').value, 10);
+
+        if (columns > 0) {
+          opts.push(`columns=${columns}`);
+        }
+
+        if (limit > 0) {
+          opts.push(`limit=${limit}`);
+        }
+
+        editor.replaceSelection(`{joomgallerycat:${parseInt(el.getAttribute('data-category-value'), 10)}${opts.length ? ` ${opts.join('|')}` : ''}}`);
+        dialog.close();
+      });
+    });
+  };
+
   const hook = () => {
     const frame = dialog.querySelector('iframe');
     const doc = frame && frame.contentDocument;
 
     if (!doc || !doc.body) {
+      return;
+    }
+
+    if (doc.querySelector('.button-select[data-category-value]')) {
+      hookCategories(doc);
+
       return;
     }
 
