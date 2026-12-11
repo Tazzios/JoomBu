@@ -55,6 +55,8 @@ final class Joombu extends CMSPlugin implements SubscriberInterface
       'type'  => $this->params->get('imagetype', 'thumbnail'),
       'mode'  => $this->params->get('insertmode', 'tag'),
       'align' => $this->params->get('align', 'none'),
+      'width' => (int) $this->params->get('width', 0),
+      'height' => (int) $this->params->get('height', 0),
       'catdefaults' => [
         'subcats' => (bool) $this->params->get('cat_subcats', 0),
         'sort'    => (string) $this->params->get('cat_sort', ''),
@@ -77,6 +79,8 @@ final class Joombu extends CMSPlugin implements SubscriberInterface
         'subcats'  => Text::_('PLG_JOOMBU_SUBCATS'),
         'group_selection' => Text::_('PLG_JOOMBU_GROUP_SELECTION'),
         'group_display'   => Text::_('PLG_JOOMBU_GROUP_DISPLAY'),
+        'width'    => Text::_('PLG_JOOMBU_WIDTH'),
+        'height'   => Text::_('PLG_JOOMBU_HEIGHT'),
         'top'      => Text::_('PLG_JOOMBU_TOP'),
         'shuffle'  => Text::_('PLG_JOOMBU_SHUFFLE'),
         'sort'     => Text::_('PLG_JOOMBU_SORT'),

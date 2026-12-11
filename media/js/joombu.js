@@ -17,13 +17,15 @@ const IMG_CLASS = { left: 'float-start me-3 mb-2', right: 'float-end ms-3 mb-2',
  * Builds the code for one image.
  * 'url': plain image with its URL. 'tag': JoomGallery 4 tag, replaced by the image when the page is shown.
  */
-const build = (id, title, type, align) => {
+const build = (id, title, type, align, width, height) => {
   if (options.mode === 'url') {
     // Site-relative URL: works in the front-end and, via the base tag, in the back-end editor.
     const src = `index.php?option=com_joomgallery&amp;view=image&amp;format=raw&amp;type=${encodeURIComponent(type)}&amp;id=${encodeURIComponent(id)}`;
     const cls = IMG_CLASS[align] ? ` class="${IMG_CLASS[align]}"` : '';
 
-    return `<img src="${src}" alt="${esc(title)}"${cls}>`;
+    const size = `${width > 0 ? ` width="${width}"` : ''}${height > 0 ? ` height="${height}"` : ''}`;
+
+    return `<img src="${src}" alt="${esc(title)}"${cls}${size}>`;
   }
 
   // The content plugin calls the detail size "image".
@@ -31,6 +33,14 @@ const build = (id, title, type, align) => {
 
   if (IMG_CLASS[align]) {
     tag += `|align=${align}${align === 'center' ? '' : '|float=1'}`;
+  }
+
+  if (width > 0) {
+    tag += `|width=${width}`;
+  }
+
+  if (height > 0) {
+    tag += `|height=${height}`;
   }
 
   return `${tag}}`;
@@ -41,6 +51,8 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
   const selected = new Map();
   let type = options.type || 'thumbnail';
   let align = options.align || 'none';
+  let width = parseInt(options.width, 10) || 0;
+  let height = parseInt(options.height, 10) || 0;
 
   // Start URL, with the remembered filter when that setting is on.
   let startUrl = options.modal;
@@ -83,7 +95,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
 
   const insertItems = (items) => {
     if (items.length) {
-      editor.replaceSelection(items.map(([id, title]) => build(id, title, type, align)).join(' '));
+      editor.replaceSelection(items.map(([id, title]) => build(id, title, type, align, width, height)).join(' '));
     }
     dialog.close();
   };
@@ -136,6 +148,13 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       select(doc, 'joombu-size', text.size, ['thumbnail', 'detail', 'original'].map((t) => [t, text[t]]), type, (v) => { type = v; }),
       select(doc, 'joombu-align', text.align, ['none', 'left', 'right', 'center'].map((a) => [a, text[`align_${a}`]]), align, (v) => { align = v; })
     );
+    [['joombu-width', text.width, width, (v) => { width = v; }], ['joombu-height', text.height, height, (v) => { height = v; }]].forEach(([id, label, value, set]) => {
+      const field = numberField(doc, id, label);
+      const input = field.querySelector('input');
+      input.value = value || '';
+      input.addEventListener('input', () => set(parseInt(input.value, 10) || 0));
+      bar.appendChild(field);
+    });
     const btn = doc.createElement('button');
     btn.type = 'button';
     btn.id = 'joombu-insert';

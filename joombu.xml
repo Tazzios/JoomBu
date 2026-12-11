@@ -52,6 +52,8 @@
           <option value="0">JNO</option>
           <option value="1">JYES</option>
         </field>
+        <field name="width" type="number" min="0" default="" label="PLG_JOOMBU_WIDTH" description="PLG_JOOMBU_WIDTH_DESC" />
+        <field name="height" type="number" min="0" default="" label="PLG_JOOMBU_HEIGHT" description="PLG_JOOMBU_HEIGHT_DESC" />
         <field name="imagetype" type="list" default="thumbnail" label="PLG_JOOMBU_FIELD_IMAGETYPE" description="PLG_JOOMBU_FIELD_IMAGETYPE_DESC">
           <option value="thumbnail">PLG_JOOMBU_TYPE_THUMBNAIL</option>
           <option value="detail">PLG_JOOMBU_TYPE_DETAIL</option>
