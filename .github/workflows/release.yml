@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: master
+          ref: main
           fetch-depth: 0
 
       - uses: actions/setup-node@v4
@@ -77,7 +77,7 @@ jobs:
           git add joombu.xml Changelog.md
           git commit -m "Release $VERSION"
           git tag "v$VERSION"
-          git push origin HEAD:master "v$VERSION"
+          git push origin HEAD:main "v$VERSION"
 
       - name: Create the GitHub release
         run: |

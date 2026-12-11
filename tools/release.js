@@ -34,7 +34,7 @@ const MANIFEST = 'joombu.xml';
 const FOLDERS = ['services', 'src', 'media', 'language'];
 // Files that go into the zip, next to the manifest.
 const FILES = [];
-const CHANGELOG_URL = `https://raw.githubusercontent.com/${REPO}/master/changelog.xml`;
+const CHANGELOG_URL = `https://raw.githubusercontent.com/${REPO}/main/changelog.xml`;
 // Joomla versions that are offered the update (regular expression on the Joomla version).
 const TARGET_PLATFORM = '(5|6)\\..*';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',

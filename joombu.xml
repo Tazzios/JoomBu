@@ -97,8 +97,8 @@
       </fieldset>
     </fields>
   </config>
-  <changelogurl>https://raw.githubusercontent.com/Tazzios/JoomBu/master/changelog.xml</changelogurl>
+  <changelogurl>https://raw.githubusercontent.com/Tazzios/JoomBu/main/changelog.xml</changelogurl>
   <updateservers>
-    <server type="extension" priority="1" name="JoomBu">https://raw.githubusercontent.com/Tazzios/JoomBu/master/updates.xml</server>
+    <server type="extension" priority="1" name="JoomBu">https://raw.githubusercontent.com/Tazzios/JoomBu/main/updates.xml</server>
   </updateservers>
 </extension>
