@@ -47,6 +47,10 @@ final class Joombu extends CMSPlugin implements SubscriberInterface
       return;
     }
 
+    // Uploading and creating categories needs the right to create in JoomGallery (front-end and back-end).
+    $admin     = $app->isClient('administrator');
+    $canCreate = $app->getIdentity()->authorise('core.create', 'com_joomgallery');
+
     $wa = $app->getDocument()->getWebAssetManager();
 
     $wa->registerAndUseScript('plg_editors-xtd_joombu', 'plg_editors-xtd_joombu/joombu.js', ['version' => 'auto'], ['type' => 'module'], ['core', 'joomla.dialog', 'editor-api']);
@@ -74,8 +78,8 @@ final class Joombu extends CMSPlugin implements SubscriberInterface
       ],
       'remember' => (bool) $this->params->get('rememberfilter', 0),
       'categories' => 'index.php?option=com_joomgallery&view=categories&layout=modal&tmpl=component',
-      'upload'   => $app->isClient('administrator') ? 'index.php?option=com_joomgallery&view=image&layout=upload&tmpl=component' : '',
-      'category' => $app->isClient('administrator') ? 'index.php?option=com_joomgallery&task=category.add&tmpl=component' : '',
+      'upload'   => $canCreate ? ($admin ? 'index.php?option=com_joomgallery&view=image&layout=upload&tmpl=component' : 'index.php?option=com_joomgallery&view=userupload&tmpl=component') : '',
+      'category' => $canCreate ? ($admin ? 'index.php?option=com_joomgallery&task=category.add&tmpl=component' : 'index.php?option=com_joomgallery&view=usercategory&layout=editcat&id=0&tmpl=component') : '',
       'text'     => [
         'images'   => Text::_('PLG_JOOMBU_IMAGES'),
         'categories' => Text::_('PLG_JOOMBU_CATEGORIES'),
