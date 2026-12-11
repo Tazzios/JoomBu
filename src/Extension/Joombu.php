@@ -66,6 +66,8 @@ final class Joombu extends CMSPlugin implements SubscriberInterface
         'limit'    => Text::_('PLG_JOOMBU_LIMIT'),
         'warn_limit' => Text::_('PLG_JOOMBU_WARN_LIMIT'),
         'subcats'  => Text::_('PLG_JOOMBU_SUBCATS'),
+        'group_selection' => Text::_('PLG_JOOMBU_GROUP_SELECTION'),
+        'group_display'   => Text::_('PLG_JOOMBU_GROUP_DISPLAY'),
         'top'      => Text::_('PLG_JOOMBU_TOP'),
         'shuffle'  => Text::_('PLG_JOOMBU_SHUFFLE'),
         'sort'     => Text::_('PLG_JOOMBU_SORT'),

@@ -99,8 +99,9 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
 
   const select = (doc, id, labelText, options2, current, onChange) => {
     const wrap = doc.createElement('div');
-    wrap.className = 'd-flex align-items-center gap-2';
+    wrap.className = 'd-flex flex-column';
     const label = doc.createElement('label');
+    label.className = 'form-label small text-muted mb-1';
     label.textContent = labelText;
     const sel = doc.createElement('select');
     sel.className = 'form-select w-auto';
@@ -129,7 +130,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
 
     const bar = doc.createElement('div');
     bar.id = 'joombu-bar';
-    bar.className = 'd-flex flex-wrap align-items-center gap-3 p-2 border-top bg-body';
+    bar.className = 'd-flex flex-wrap align-items-end gap-3 px-3 py-2 border-top bg-body shadow';
     bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:1000;';
     bar.append(
       select(doc, 'joombu-size', text.size, ['thumbnail', 'detail', 'original'].map((t) => [t, text[t]]), type, (v) => { type = v; }),
@@ -142,7 +143,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     btn.addEventListener('click', () => insertItems([...selected.entries()]));
     bar.appendChild(btn);
     doc.body.appendChild(bar);
-    doc.body.style.paddingBottom = '70px';
+    doc.body.style.paddingBottom = '90px';
     updateButton(doc);
   };
 
@@ -168,10 +169,46 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
   let refresh = () => {};
   const selectedCats = new Map();
 
+  // Checkbox that lines up with the fields next to it (label space above, like the other fields).
+  const checkField = (doc, id, label) => {
+    const wrap = doc.createElement('div');
+    wrap.className = 'd-flex flex-column';
+    const spacer = doc.createElement('span');
+    spacer.className = 'form-label small mb-1';
+    spacer.innerHTML = '&nbsp;';
+    const check = doc.createElement('div');
+    check.className = 'form-check d-flex align-items-center gap-2 mb-0 ps-0';
+    check.style.minHeight = '38px';
+    const input = doc.createElement('input');
+    input.type = 'checkbox';
+    input.id = id;
+    input.className = 'form-check-input m-0';
+    const l = doc.createElement('label');
+    l.htmlFor = id;
+    l.className = 'form-check-label';
+    l.textContent = label;
+    check.append(input, l);
+    wrap.append(spacer, check);
+
+    return wrap;
+  };
+
+  const group = (doc, title) => {
+    const row = doc.createElement('div');
+    row.className = 'd-flex flex-wrap align-items-end gap-3 mb-2';
+    const head = doc.createElement('div');
+    head.className = 'w-100 fw-bold small text-uppercase text-muted';
+    head.textContent = title;
+    row.appendChild(head);
+
+    return row;
+  };
+
   const numberField = (doc, id, label) => {
     const wrap = doc.createElement('div');
-    wrap.className = 'd-flex align-items-center gap-2';
+    wrap.className = 'd-flex flex-column';
     const l = doc.createElement('label');
+    l.className = 'form-label small text-muted mb-1';
     l.htmlFor = id;
     l.textContent = label;
     const input = doc.createElement('input');
@@ -229,44 +266,19 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     if (!doc.getElementById('joombu-cat-bar')) {
       const bar = doc.createElement('div');
       bar.id = 'joombu-cat-bar';
-      bar.className = 'p-2 border-top bg-body';
+      bar.className = 'px-3 pt-2 pb-1 border-top bg-body shadow';
       bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:1000;';
-      const rowClass = 'd-flex flex-wrap align-items-center gap-3 mb-2';
-      const selection = doc.createElement('div');
-      selection.className = rowClass;
-      const display = doc.createElement('div');
-      display.className = rowClass;
+      const selection = group(doc, text.group_selection);
+      const display = group(doc, text.group_display);
 
       const sortKeys = ['', 'ordering', 'title', 'date', 'created', 'id', 'hits', 'downloads', 'random'];
-      const subWrap = doc.createElement('div');
-      subWrap.className = 'form-check';
-      const sub = doc.createElement('input');
-      sub.type = 'checkbox';
-      sub.id = 'joombu-subcats';
-      sub.className = 'form-check-input';
-      const subLabel = doc.createElement('label');
-      subLabel.htmlFor = 'joombu-subcats';
-      subLabel.className = 'form-check-label';
-      subLabel.textContent = text.subcats;
-      subWrap.append(sub, subLabel);
-      selection.appendChild(subWrap);
       selection.append(
+        checkField(doc, 'joombu-subcats', text.subcats),
         select(doc, 'joombu-sort', text.sort, sortKeys.map((k) => [k, k ? text[`sort_${k}`] : text.sort_default]), '', () => refresh()),
         select(doc, 'joombu-dir', text.dir, [['asc', text.dir_asc], ['desc', text.dir_desc]], 'asc', () => {}),
-        numberField(doc, 'joombu-top', text.top)
+        numberField(doc, 'joombu-top', text.top),
+        checkField(doc, 'joombu-shuffle', text.shuffle)
       );
-      const shuffleWrap = doc.createElement('div');
-      shuffleWrap.className = 'form-check';
-      const shuffle = doc.createElement('input');
-      shuffle.type = 'checkbox';
-      shuffle.id = 'joombu-shuffle';
-      shuffle.className = 'form-check-input';
-      const shuffleLabel = doc.createElement('label');
-      shuffleLabel.htmlFor = 'joombu-shuffle';
-      shuffleLabel.className = 'form-check-label';
-      shuffleLabel.textContent = text.shuffle;
-      shuffleWrap.append(shuffle, shuffleLabel);
-      selection.appendChild(shuffleWrap);
 
       display.append(numberField(doc, 'joombu-limit', text.limit), numberField(doc, 'joombu-columns', text.columns));
       const catBtn = doc.createElement('button');
@@ -278,7 +290,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
 
       const warn = doc.createElement('div');
       warn.id = 'joombu-warn';
-      warn.className = 'text-warning small';
+      warn.className = 'text-warning small align-self-center';
       display.appendChild(warn);
       bar.append(selection, display);
 
@@ -302,7 +314,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       };
 
       doc.body.appendChild(bar);
-      doc.body.style.paddingBottom = '130px';
+      doc.body.style.paddingBottom = '190px';
       ['joombu-top', 'joombu-limit'].forEach((id) => doc.getElementById(id).addEventListener('input', refresh));
       refresh();
     }
