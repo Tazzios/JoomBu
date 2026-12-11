@@ -166,6 +166,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
   // Category list: bar with the tag options, a click on a category inserts {joomgallerycat:ID ...}.
   // First row: which images (sort, top, shuffle). Second row: how they are shown (maximum images, columns).
   let refresh = () => {};
+  const selectedCats = new Map();
 
   const numberField = (doc, id, label) => {
     const wrap = doc.createElement('div');
@@ -184,6 +185,46 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     return wrap;
   };
 
+  // Inserts {joomgallerycat:3,5 ...}: selection options first, display options last.
+  const insertCategories = (ids) => {
+    const doc = dialog.querySelector('iframe').contentDocument;
+    const val = (id) => parseInt(doc.getElementById(id).value, 10);
+    const opts = [];
+    const sort = doc.getElementById('joombu-sort').value;
+
+    if (doc.getElementById('joombu-subcats').checked) {
+      opts.push('subcats=1');
+    }
+
+    // Sorting, then top (the first X of the sorted list), then shuffle (shuffles that top).
+    if (sort) {
+      opts.push(`sort=${sort}`);
+
+      if (doc.getElementById('joombu-dir').value === 'desc' && sort !== 'random') {
+        opts.push('dir=desc');
+      }
+    }
+
+    if (val('joombu-top') > 0) {
+      opts.push(`top=${val('joombu-top')}`);
+    }
+
+    if (doc.getElementById('joombu-shuffle').checked) {
+      opts.push('shuffle=1');
+    }
+
+    if (val('joombu-limit') > 0) {
+      opts.push(`limit=${val('joombu-limit')}`);
+    }
+
+    if (val('joombu-columns') > 0) {
+      opts.push(`columns=${val('joombu-columns')}`);
+    }
+
+    editor.replaceSelection(`{joomgallerycat:${ids.map((i) => parseInt(i, 10)).join(',')}${opts.length ? ` ${opts.join('|')}` : ''}}`);
+    dialog.close();
+  };
+
   const hookCategories = (doc) => {
     if (!doc.getElementById('joombu-cat-bar')) {
       const bar = doc.createElement('div');
@@ -197,6 +238,18 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       display.className = rowClass;
 
       const sortKeys = ['', 'ordering', 'title', 'date', 'created', 'id', 'hits', 'downloads', 'random'];
+      const subWrap = doc.createElement('div');
+      subWrap.className = 'form-check';
+      const sub = doc.createElement('input');
+      sub.type = 'checkbox';
+      sub.id = 'joombu-subcats';
+      sub.className = 'form-check-input';
+      const subLabel = doc.createElement('label');
+      subLabel.htmlFor = 'joombu-subcats';
+      subLabel.className = 'form-check-label';
+      subLabel.textContent = text.subcats;
+      subWrap.append(sub, subLabel);
+      selection.appendChild(subWrap);
       selection.append(
         select(doc, 'joombu-sort', text.sort, sortKeys.map((k) => [k, k ? text[`sort_${k}`] : text.sort_default]), '', () => refresh()),
         select(doc, 'joombu-dir', text.dir, [['asc', text.dir_asc], ['desc', text.dir_desc]], 'asc', () => {}),
@@ -216,6 +269,12 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       selection.appendChild(shuffleWrap);
 
       display.append(numberField(doc, 'joombu-limit', text.limit), numberField(doc, 'joombu-columns', text.columns));
+      const catBtn = doc.createElement('button');
+      catBtn.type = 'button';
+      catBtn.id = 'joombu-cat-insert';
+      catBtn.className = 'btn btn-primary ms-auto';
+      catBtn.addEventListener('click', () => insertCategories([...selectedCats.keys()]));
+      display.appendChild(catBtn);
 
       const warn = doc.createElement('div');
       warn.id = 'joombu-warn';
@@ -236,6 +295,10 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
         const topValue = parseInt(doc.getElementById('joombu-top').value, 10);
         const limitValue = parseInt(doc.getElementById('joombu-limit').value, 10);
         warn.textContent = topValue > 0 && limitValue > topValue ? text.warn_limit : '';
+
+        const catBtn = doc.getElementById('joombu-cat-insert');
+        catBtn.textContent = `${text.insert} (${selectedCats.size})`;
+        catBtn.disabled = selectedCats.size === 0;
       };
 
       doc.body.appendChild(bar);
@@ -246,42 +309,39 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
 
     doc.querySelectorAll('.button-select[data-category-value]:not([data-joombu])').forEach((el) => {
       el.setAttribute('data-joombu', '1');
+      const id = el.getAttribute('data-category-value');
+      const title = el.getAttribute('data-category-title') || '';
+      const box = doc.createElement('input');
+      box.type = 'checkbox';
+      box.className = 'form-check-input me-2';
+      box.checked = selectedCats.has(id);
+      box.setAttribute('aria-label', title);
+      box.addEventListener('change', () => {
+        if (box.checked) {
+          selectedCats.set(id, title);
+        } else {
+          selectedCats.delete(id);
+        }
+        refresh();
+      });
+      el.parentNode.insertBefore(box, el);
+
       el.addEventListener('click', (e) => {
         e.preventDefault();
-        const val = (id) => parseInt(doc.getElementById(id).value, 10);
-        const opts = [];
-        const sort = doc.getElementById('joombu-sort').value;
 
-        // Selection first: sorting, then top (the first X of the sorted list), then shuffle (shuffles that top).
-        if (sort) {
-          opts.push(`sort=${sort}`);
+        // With checked categories a click on a title only toggles it, otherwise it inserts that category.
+        if (selectedCats.size > 0) {
+          box.checked = !box.checked;
+          box.dispatchEvent(new Event('change'));
 
-          if (doc.getElementById('joombu-dir').value === 'desc' && sort !== 'random') {
-            opts.push('dir=desc');
-          }
+          return;
         }
 
-        if (val('joombu-top') > 0) {
-          opts.push(`top=${val('joombu-top')}`);
-        }
-
-        if (doc.getElementById('joombu-shuffle').checked) {
-          opts.push('shuffle=1');
-        }
-
-        // Then the display options.
-        if (val('joombu-limit') > 0) {
-          opts.push(`limit=${val('joombu-limit')}`);
-        }
-
-        if (val('joombu-columns') > 0) {
-          opts.push(`columns=${val('joombu-columns')}`);
-        }
-
-        editor.replaceSelection(`{joomgallerycat:${parseInt(el.getAttribute('data-category-value'), 10)}${opts.length ? ` ${opts.join('|')}` : ''}}`);
-        dialog.close();
+        insertCategories([id]);
       });
     });
+
+    refresh();
   };
 
   const hook = () => {
