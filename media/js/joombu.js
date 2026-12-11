@@ -224,7 +224,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
           opts.push(`limit=${limit}`);
         }
 
-        // top: first X of the sorted list. shuffle: shuffles what is left after top. limit: shows Y of that.
+        // top: the first X images of the sorted list. shuffle: shuffles that top. limit: shows Y of it.
         if (top > 0) {
           opts.push(`top=${top}`);
         }
