@@ -20,15 +20,27 @@ const IMG_CLASS = { left: 'float-start me-3 mb-2', right: 'float-end ms-3 mb-2',
  * Builds the code for one image.
  * 'url': plain image with its URL. 'tag': JoomGallery 4 tag, replaced by the image when the page is shown.
  */
-const build = (id, title, type, align, width, height) => {
+// Size value: a number (pixels) or a number with px, %, em, rem, vw or vh. Anything else is ignored.
+const SIZE_RE = /^(\d+(?:\.\d+)?)(px|%|em|rem|vw|vh)?$/i;
+const cleanSize = (v) => {
+  const m = SIZE_RE.exec(String(v || '').trim());
+
+  return m ? `${m[1]}${(m[2] || '').toLowerCase()}` : '';
+};
+
+const build = (id, title, type, align, width, height, linked, caption) => {
   if (options.mode === 'url') {
     // Site-relative URL: works in the front-end and, via the base tag, in the back-end editor.
     const src = `index.php?option=com_joomgallery&amp;view=image&amp;format=raw&amp;type=${encodeURIComponent(type)}&amp;id=${encodeURIComponent(id)}`;
     const cls = IMG_CLASS[align] ? ` class="${IMG_CLASS[align]}"` : '';
+    const style = [['width', width], ['height', height]].filter(([, v]) => v).map(([k, v]) => `${k}:${/^[\d.]+$/.test(v) ? `${v}px` : v}`);
+    let img = `<img src="${src}" alt="${esc(title)}"${cls}${style.length ? ` style="${style.join(';')}"` : ''}>`;
 
-    const size = `${width > 0 ? ` width="${width}"` : ''}${height > 0 ? ` height="${height}"` : ''}`;
+    if (linked) {
+      img = `<a href="index.php?option=com_joomgallery&amp;view=image&amp;id=${encodeURIComponent(id)}">${img}</a>`;
+    }
 
-    return `<img src="${src}" alt="${esc(title)}"${cls}${size}>`;
+    return caption ? `<figure>${img}<figcaption>${esc(title)}</figcaption></figure>` : img;
   }
 
   // The content plugin calls the detail size "image".
@@ -38,12 +50,20 @@ const build = (id, title, type, align, width, height) => {
     tag += `|align=${align}${align === 'center' ? '' : '|float=1'}`;
   }
 
-  if (width > 0) {
+  if (width) {
     tag += `|width=${width}`;
   }
 
-  if (height > 0) {
+  if (height) {
     tag += `|height=${height}`;
+  }
+
+  if (!linked) {
+    tag += '|nolink';
+  }
+
+  if (caption) {
+    tag += '|caption';
   }
 
   return `${tag}}`;
@@ -54,8 +74,10 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
   const selected = new Map();
   let type = options.type || 'thumbnail';
   let align = options.align || 'none';
-  let width = parseInt(options.width, 10) || 0;
-  let height = parseInt(options.height, 10) || 0;
+  let width = cleanSize(options.width);
+  let height = cleanSize(options.height);
+  let linked = options.linked !== false;
+  let caption = !!options.caption;
 
   // Start URL, with the remembered filter when that setting is on.
   let startUrl = options.modal;
@@ -98,7 +120,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
 
   const insertItems = (items) => {
     if (items.length) {
-      editor.replaceSelection(items.map(([id, title]) => build(id, title, type, align, width, height)).join(' '));
+      editor.replaceSelection(items.map(([id, title]) => build(id, title, type, align, width, height, linked, caption)).join(' '));
     }
     dialog.close();
   };
@@ -147,15 +169,23 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     bar.id = 'joombu-bar';
     bar.className = 'd-flex flex-wrap align-items-end gap-3 px-3 py-2 border-top bg-body shadow';
     bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:1000;';
-    bar.append(
-      select(doc, 'joombu-size', text.size, types.map((t) => [t, typeLabel(t)]), type, (v) => { type = v; }),
-      select(doc, 'joombu-align', text.align, ['none', 'left', 'right', 'center'].map((a) => [a, text[`align_${a}`]]), align, (v) => { align = v; })
-    );
+    bar.appendChild(select(doc, 'joombu-size', text.size, types.map((t) => [t, typeLabel(t)]), type, (v) => { type = v; }));
     [['joombu-width', text.width, width, (v) => { width = v; }], ['joombu-height', text.height, height, (v) => { height = v; }]].forEach(([id, label, value, set]) => {
-      const field = numberField(doc, id, label);
+      const field = textField(doc, id, label, text.size_hint);
       const input = field.querySelector('input');
       input.value = value || '';
-      input.addEventListener('input', () => set(parseInt(input.value, 10) || 0));
+      input.addEventListener('input', () => {
+        set(cleanSize(input.value));
+        input.classList.toggle('is-invalid', input.value.trim() !== '' && !cleanSize(input.value));
+      });
+      bar.appendChild(field);
+    });
+    bar.appendChild(select(doc, 'joombu-align', text.align, ['none', 'left', 'right', 'center'].map((a) => [a, text[`align_${a}`]]), align, (v) => { align = v; }));
+    [['joombu-linked', text.link, linked, (v) => { linked = v; }], ['joombu-caption', text.caption, caption, (v) => { caption = v; }]].forEach(([id, label, value, set]) => {
+      const field = checkField(doc, id, label);
+      const input = field.querySelector('input');
+      input.checked = value;
+      input.addEventListener('change', () => set(input.checked));
       bar.appendChild(field);
     });
     const btn = doc.createElement('button');
@@ -224,6 +254,25 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     row.appendChild(head);
 
     return row;
+  };
+
+  const textField = (doc, id, label, hint) => {
+    const wrap = doc.createElement('div');
+    wrap.className = 'd-flex flex-column';
+    const l = doc.createElement('label');
+    l.className = 'form-label small text-muted mb-1';
+    l.htmlFor = id;
+    l.textContent = label;
+    const input = doc.createElement('input');
+    input.type = 'text';
+    input.id = id;
+    input.className = 'form-control w-auto';
+    input.style.width = '6em';
+    input.placeholder = '300, 50%';
+    input.title = hint || '';
+    wrap.append(l, input);
+
+    return wrap;
   };
 
   const numberField = (doc, id, label) => {
