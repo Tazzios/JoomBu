@@ -185,6 +185,11 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
         wrap.append(l, input);
         bar.appendChild(wrap);
       });
+      const sortKeys = ['', 'ordering', 'title', 'date', 'created', 'id', 'hits', 'downloads', 'random'];
+      bar.append(
+        select(doc, 'joombu-sort', text.sort, sortKeys.map((k) => [k, k ? text[`sort_${k}`] : text.sort_default]), '', () => {}),
+        select(doc, 'joombu-dir', text.dir, [['asc', text.dir_asc], ['desc', text.dir_desc]], 'asc', () => {})
+      );
       doc.body.appendChild(bar);
       doc.body.style.paddingBottom = '70px';
     }
@@ -203,6 +208,17 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
 
         if (limit > 0) {
           opts.push(`limit=${limit}`);
+        }
+
+        const sort = doc.getElementById('joombu-sort').value;
+
+        // Sorting is applied before the limit. Direction only matters with a sort.
+        if (sort) {
+          opts.push(`sort=${sort}`);
+
+          if (doc.getElementById('joombu-dir').value === 'desc' && sort !== 'random') {
+            opts.push('dir=desc');
+          }
         }
 
         editor.replaceSelection(`{joomgallerycat:${parseInt(el.getAttribute('data-category-value'), 10)}${opts.length ? ` ${opts.join('|')}` : ''}}`);
