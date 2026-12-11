@@ -85,6 +85,8 @@ final class Joombu extends CMSPlugin implements SubscriberInterface
         'subcats'  => Text::_('PLG_JOOMBU_SUBCATS'),
         'group_selection' => Text::_('PLG_JOOMBU_GROUP_SELECTION'),
         'group_display'   => Text::_('PLG_JOOMBU_GROUP_DISPLAY'),
+        'insert_link' => Text::_('PLG_JOOMBU_INSERT_LINK'),
+        'insert_link_desc' => Text::_('PLG_JOOMBU_INSERT_LINK_DESC'),
         'link'     => Text::_('PLG_JOOMBU_LINK'),
         'caption'  => Text::_('PLG_JOOMBU_CAPTION'),
         'size_hint' => Text::_('PLG_JOOMBU_SIZE_HINT'),

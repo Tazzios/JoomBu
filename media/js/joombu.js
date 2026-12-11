@@ -125,12 +125,44 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     dialog.close();
   };
 
+  // Inserts a link around the selected editor text (or the title) to one image or category.
+  const insertLink = (id, title, isCategory) => {
+    let label = '';
+
+    try {
+      label = editor.getSelection() || '';
+    } catch (e) {
+      label = '';
+    }
+
+    const target = `joomgallery:${parseInt(id, 10)}${isCategory ? ' view=category' : ''}`;
+    editor.replaceSelection(`<a href="${target}">${label || esc(title)}</a>`);
+    dialog.close();
+  };
+
+  const linkButton = (doc, id) => {
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.id = id;
+    btn.className = 'btn btn-outline-secondary ms-auto';
+    btn.textContent = text.insert_link;
+    btn.title = text.insert_link_desc;
+
+    return btn;
+  };
+
   const updateButton = (doc) => {
     const btn = doc.getElementById('joombu-insert');
 
     if (btn) {
       btn.textContent = `${text.insert} (${selected.size})`;
       btn.disabled = selected.size === 0;
+    }
+
+    const link = doc.getElementById('joombu-link');
+
+    if (link) {
+      link.disabled = selected.size !== 1;
     }
   };
 
@@ -191,9 +223,14 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     const btn = doc.createElement('button');
     btn.type = 'button';
     btn.id = 'joombu-insert';
-    btn.className = 'btn btn-primary ms-auto';
+    btn.className = 'btn btn-primary';
     btn.addEventListener('click', () => insertItems([...selected.entries()]));
-    bar.appendChild(btn);
+    const linkBtn = linkButton(doc, 'joombu-link');
+    linkBtn.addEventListener('click', () => {
+      const [id, title] = [...selected.entries()][0];
+      insertLink(id, title, false);
+    });
+    bar.append(linkBtn, btn);
     doc.body.appendChild(bar);
     doc.body.style.paddingBottom = '90px';
     updateButton(doc);
@@ -368,9 +405,14 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       const catBtn = doc.createElement('button');
       catBtn.type = 'button';
       catBtn.id = 'joombu-cat-insert';
-      catBtn.className = 'btn btn-primary ms-auto';
+      catBtn.className = 'btn btn-primary';
       catBtn.addEventListener('click', () => insertCategories([...selectedCats.keys()]));
-      display.appendChild(catBtn);
+      const catLink = linkButton(doc, 'joombu-cat-link');
+      catLink.addEventListener('click', () => {
+        const [id, title] = [...selectedCats.entries()][0];
+        insertLink(id, title, true);
+      });
+      display.append(catLink, catBtn);
 
       const warn = doc.createElement('div');
       warn.id = 'joombu-warn';
@@ -407,6 +449,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
         const catBtn = doc.getElementById('joombu-cat-insert');
         catBtn.textContent = `${text.insert} (${selectedCats.size})`;
         catBtn.disabled = selectedCats.size === 0;
+        doc.getElementById('joombu-cat-link').disabled = selectedCats.size !== 1;
       };
 
       doc.body.appendChild(bar);
@@ -414,6 +457,9 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       ['joombu-top', 'joombu-limit'].forEach((id) => doc.getElementById(id).addEventListener('input', refresh));
       refresh();
     }
+
+    // Hide the "No category" button, it has no use here.
+    doc.querySelectorAll('button.button-select[data-category-value]').forEach((el) => (el.closest('div') ? el.closest('div').remove() : el.remove()));
 
     doc.querySelectorAll('.button-select[data-category-value]:not([data-joombu])').forEach((el) => {
       el.setAttribute('data-joombu', '1');
