@@ -38,11 +38,11 @@
   <config>
     <fields name="params">
       <fieldset name="images" label="PLG_JOOMBU_TAB_IMAGES" description="PLG_JOOMBU_TAB_IMAGES_DESC">
-        <field name="insertmode" type="list" default="tag" label="PLG_JOOMBU_FIELD_INSERTMODE" description="PLG_JOOMBU_FIELD_INSERTMODE_DESC">
+        <field name="insertmode" type="list" default="url" label="PLG_JOOMBU_FIELD_INSERTMODE" description="PLG_JOOMBU_FIELD_INSERTMODE_DESC">
           <option value="tag">PLG_JOOMBU_MODE_TAG</option>
           <option value="url">PLG_JOOMBU_MODE_URL</option>
         </field>
-        <field name="imagetype" type="sql" default="thumbnail" label="PLG_JOOMBU_FIELD_IMAGETYPE" description="PLG_JOOMBU_FIELD_IMAGETYPE_DESC" query="SELECT typename AS value, typename AS text FROM #__joomgallery_img_types ORDER BY ordering" />
+        <field name="imagetype" type="sql" default="detail" label="PLG_JOOMBU_FIELD_IMAGETYPE" description="PLG_JOOMBU_FIELD_IMAGETYPE_DESC" query="SELECT typename AS value, typename AS text FROM #__joomgallery_img_types ORDER BY ordering" />
         <field name="width" type="text" default="" hint="300, 50%" label="PLG_JOOMBU_WIDTH" description="PLG_JOOMBU_WIDTH_DESC" />
         <field name="height" type="text" default="" hint="200, 50%" label="PLG_JOOMBU_HEIGHT" description="PLG_JOOMBU_HEIGHT_DESC" />
         <field name="align" type="list" default="none" label="PLG_JOOMBU_FIELD_ALIGN" description="PLG_JOOMBU_FIELD_ALIGN_DESC">
@@ -59,7 +59,7 @@
           <option value="0">JNO</option>
           <option value="1">JYES</option>
         </field>
-        <field name="rememberfilter" type="radio" layout="joomla.form.field.radio.switcher" default="0" label="PLG_JOOMBU_FIELD_REMEMBERFILTER" description="PLG_JOOMBU_FIELD_REMEMBERFILTER_DESC">
+        <field name="rememberfilter" type="radio" layout="joomla.form.field.radio.switcher" default="1" label="PLG_JOOMBU_FIELD_REMEMBERFILTER" description="PLG_JOOMBU_FIELD_REMEMBERFILTER_DESC">
           <option value="0">JNO</option>
           <option value="1">JYES</option>
         </field>
