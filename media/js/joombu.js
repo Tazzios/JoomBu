@@ -268,6 +268,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       bar.id = 'joombu-cat-bar';
       bar.className = 'px-3 pt-2 pb-1 border-top bg-body shadow';
       bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:1000;';
+      const def = options.catdefaults || {};
       const selection = group(doc, text.group_selection);
       const display = group(doc, text.group_display);
 
@@ -278,8 +279,8 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       subcats.firstChild.remove();
       selection.appendChild(subcats);
       selection.append(
-        select(doc, 'joombu-sort', text.sort, sortKeys.map((k) => [k, k ? text[`sort_${k}`] : text.sort_default]), '', () => refresh()),
-        select(doc, 'joombu-dir', text.dir, [['asc', text.dir_asc], ['desc', text.dir_desc]], 'asc', () => {}),
+        select(doc, 'joombu-sort', text.sort, sortKeys.map((k) => [k, k ? text[`sort_${k}`] : text.sort_default]), def.sort || '', () => refresh()),
+        select(doc, 'joombu-dir', text.dir, [['asc', text.dir_asc], ['desc', text.dir_desc]], def.dir || 'asc', () => {}),
         numberField(doc, 'joombu-top', text.top),
         checkField(doc, 'joombu-shuffle', text.shuffle)
       );
@@ -297,6 +298,18 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       warn.className = 'text-warning small align-self-center';
       display.appendChild(warn);
       bar.append(selection, display);
+
+      // Defaults from the plugin settings.
+      const setValue = (id, value) => {
+        if (value) {
+          selection.querySelector(`#${id}`) ? (selection.querySelector(`#${id}`).value = value) : (display.querySelector(`#${id}`).value = value);
+        }
+      };
+      setValue('joombu-top', def.top);
+      setValue('joombu-limit', def.limit);
+      setValue('joombu-columns', def.columns);
+      subcats.querySelector('input').checked = !!def.subcats;
+      selection.querySelector('#joombu-shuffle').checked = !!def.shuffle;
 
       // Switch off options that do nothing for the chosen sorting and warn about limit above top.
       refresh = () => {

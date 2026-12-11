@@ -37,7 +37,7 @@
   </languages>
   <config>
     <fields name="params">
-      <fieldset name="basic">
+      <fieldset name="images" label="PLG_JOOMBU_TAB_IMAGES">
         <field name="insertmode" type="list" default="tag" label="PLG_JOOMBU_FIELD_INSERTMODE" description="PLG_JOOMBU_FIELD_INSERTMODE_DESC">
           <option value="tag">PLG_JOOMBU_MODE_TAG</option>
           <option value="url">PLG_JOOMBU_MODE_URL</option>
@@ -57,6 +57,34 @@
           <option value="detail">PLG_JOOMBU_TYPE_DETAIL</option>
           <option value="original">PLG_JOOMBU_TYPE_ORIGINAL</option>
         </field>
+      </fieldset>
+      <fieldset name="categories" label="PLG_JOOMBU_TAB_CATEGORIES" description="PLG_JOOMBU_TAB_CATEGORIES_DESC">
+        <field name="cat_subcats" type="radio" layout="joomla.form.field.radio.switcher" default="0" label="PLG_JOOMBU_SUBCATS">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="cat_sort" type="list" default="" label="PLG_JOOMBU_SORT">
+          <option value="">PLG_JOOMBU_SORT_DEFAULT</option>
+          <option value="ordering">PLG_JOOMBU_SORT_ORDERING</option>
+          <option value="title">PLG_JOOMBU_SORT_TITLE</option>
+          <option value="date">PLG_JOOMBU_SORT_DATE</option>
+          <option value="created">PLG_JOOMBU_SORT_CREATED</option>
+          <option value="id">PLG_JOOMBU_SORT_ID</option>
+          <option value="hits">PLG_JOOMBU_SORT_HITS</option>
+          <option value="downloads">PLG_JOOMBU_SORT_DOWNLOADS</option>
+          <option value="random">PLG_JOOMBU_SORT_RANDOM</option>
+        </field>
+        <field name="cat_dir" type="list" default="asc" label="PLG_JOOMBU_DIR" showon="cat_sort!:,random">
+          <option value="asc">PLG_JOOMBU_DIR_ASC</option>
+          <option value="desc">PLG_JOOMBU_DIR_DESC</option>
+        </field>
+        <field name="cat_top" type="number" min="0" default="" label="PLG_JOOMBU_TOP" />
+        <field name="cat_shuffle" type="radio" layout="joomla.form.field.radio.switcher" default="0" label="PLG_JOOMBU_SHUFFLE" showon="cat_sort!:random">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="cat_limit" type="number" min="0" default="" label="PLG_JOOMBU_LIMIT" />
+        <field name="cat_columns" type="number" min="0" default="" label="PLG_JOOMBU_COLUMNS" />
       </fieldset>
     </fields>
   </config>
