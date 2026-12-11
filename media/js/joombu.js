@@ -48,9 +48,9 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
 
   if (options.remember) {
     try {
-      const saved = JSON.parse(window.sessionStorage.getItem(filterKey) || '{}');
-      Object.keys(saved).forEach((name) => {
-        startUrl += `&${encodeURIComponent(name)}=${encodeURIComponent(saved[name])}`;
+      const saved = JSON.parse(window.sessionStorage.getItem(filterKey) || '[]');
+      (Array.isArray(saved) ? saved : []).forEach(([name, value]) => {
+        startUrl += `&${encodeURIComponent(name)}=${encodeURIComponent(value)}`;
       });
     } catch (e) {
       // No remembered filter.
@@ -147,11 +147,18 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
     updateButton(doc);
   };
 
+  // Remembers the filled in filter fields (empty ones and multi-selects without a choice are skipped).
   const saveFilter = (doc) => {
-    const data = {};
-    doc.querySelectorAll('[name^="filter["], [name^="list["]').forEach((el) => {
-      if (el.name && !/limitstart|\[select\]/.test(el.name)) {
-        data[el.name] = el.value;
+    const data = [];
+    const form = doc.getElementById('adminForm');
+
+    if (!form) {
+      return;
+    }
+
+    new FormData(form).forEach((value, name) => {
+      if (/^(filter|list)\[/.test(name) && !/limitstart|\[select\]/.test(name) && typeof value === 'string' && value !== '') {
+        data.push([name, value]);
       }
     });
     window.sessionStorage.setItem(filterKey, JSON.stringify(data));
