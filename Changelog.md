@@ -1,4 +1,4 @@
-Unreleased  
+V4.1.0 December 2026  
 New: Select several images or categories at once and insert them in one go  
 New: Image size and alignment chosen in a bar below the list, also in the plugin settings  
 New: Insert images as a JoomGallery 4 tag or as an article image, with alignment, width and height (a number is pixels, px % em rem vw vh also work), link on/off and caption  
