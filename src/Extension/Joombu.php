@@ -150,7 +150,8 @@ final class Joombu extends CMSPlugin implements SubscriberInterface
         ->from($db->quoteName('#__joomgallery_img_types'))
         ->order($db->quoteName('ordering'));
       $types = $db->setQuery($query)->loadColumn();
-    } catch (\Throwable $e) {
+    }
+    catch (\Throwable $e) {
       $types = [];
     }
 
