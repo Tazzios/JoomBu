@@ -54,6 +54,8 @@ final class Joombu extends CMSPlugin implements SubscriberInterface
       'title' => Text::_('PLG_JOOMBU_LABEL'),
       'type'  => $this->params->get('imagetype', 'thumbnail'),
       'mode'  => $this->params->get('insertmode', 'tag'),
+      'align' => $this->params->get('align', 'none'),
+      'remember' => (bool) $this->params->get('rememberfilter', 0),
       'upload'   => $app->isClient('administrator') ? 'index.php?option=com_joomgallery&view=image&layout=upload&tmpl=component' : '',
       'category' => $app->isClient('administrator') ? 'index.php?option=com_joomgallery&task=category.add&tmpl=component' : '',
       'text'     => [
@@ -64,6 +66,13 @@ final class Joombu extends CMSPlugin implements SubscriberInterface
         'thumbnail' => Text::_('PLG_JOOMBU_TYPE_THUMBNAIL'),
         'detail'   => Text::_('PLG_JOOMBU_TYPE_DETAIL'),
         'original' => Text::_('PLG_JOOMBU_TYPE_ORIGINAL'),
+        'insert'   => Text::_('PLG_JOOMBU_INSERT'),
+        'align'    => Text::_('PLG_JOOMBU_FIELD_ALIGN'),
+        'align_none'   => Text::_('PLG_JOOMBU_ALIGN_NONE'),
+        'align_left'   => Text::_('PLG_JOOMBU_ALIGN_LEFT'),
+        'align_right'  => Text::_('PLG_JOOMBU_ALIGN_RIGHT'),
+        'align_center' => Text::_('PLG_JOOMBU_ALIGN_CENTER'),
+        'duplicate'    => Text::_('PLG_JOOMBU_DUPLICATE'),
       ],
     ]);
 

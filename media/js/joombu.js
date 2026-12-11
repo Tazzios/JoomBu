@@ -1,35 +1,71 @@
 /**
  * JoomGallery Editor Button Plugin 'JoomBu'
- * Opens the JoomGallery image selector in a dialog and inserts the chosen image into the editor.
+ * Opens the JoomGallery image selector in a dialog and inserts the chosen images into the editor.
  */
 import { JoomlaEditorButton } from 'editor-api';
 import JoomlaDialog from 'joomla.dialog';
 
 const options = Joomla.getOptions('plg_editors-xtd_joombu') || {};
+const text = options.text || {};
 
-const insert = (editor, id, title, type) => {
-  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-  // Site-relative URL: works in the front-end and, via the base tag, in the back-end editor.
-  const src = `index.php?option=com_joomgallery&amp;view=image&amp;format=raw&amp;type=${encodeURIComponent(type)}&amp;id=${encodeURIComponent(id)}`;
-  // 'url': plain image with its URL. 'tag': JoomGallery 4 tag, replaced by the image when the page is shown.
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const norm = (s) => String(s).toLowerCase().replace(/\.[a-z0-9]{2,5}$/, '').replace(/[^a-z0-9]/g, '');
+
+// Classes for the 'article image' output, per alignment.
+const IMG_CLASS = { left: 'float-start me-3 mb-2', right: 'float-end ms-3 mb-2', center: 'mx-auto d-block' };
+
+/**
+ * Builds the code for one image.
+ * 'url': plain image with its URL. 'tag': JoomGallery 4 tag, replaced by the image when the page is shown.
+ */
+const build = (id, title, type, align) => {
   if (options.mode === 'url') {
-    editor.replaceSelection(`<img src="${src}" alt="${esc(title)}">`);
-  } else {
-    // The content plugin calls the detail size "image".
-    editor.replaceSelection(`{joomgallery:${parseInt(id, 10)} type=${type === 'detail' ? 'image' : type}}`);
+    // Site-relative URL: works in the front-end and, via the base tag, in the back-end editor.
+    const src = `index.php?option=com_joomgallery&amp;view=image&amp;format=raw&amp;type=${encodeURIComponent(type)}&amp;id=${encodeURIComponent(id)}`;
+    const cls = IMG_CLASS[align] ? ` class="${IMG_CLASS[align]}"` : '';
+
+    return `<img src="${src}" alt="${esc(title)}"${cls}>`;
   }
+
+  // The content plugin calls the detail size "image".
+  let tag = `{joomgallery:${parseInt(id, 10)} type=${type === 'detail' ? 'image' : type}`;
+
+  if (IMG_CLASS[align]) {
+    tag += `|align=${align}${align === 'center' ? '' : '|float=1'}`;
+  }
+
+  return `${tag}}`;
 };
 
 JoomlaEditorButton.registerAction('joombu', (editor) => {
+  const filterKey = `joombu-filter:${window.location.pathname}${window.location.search}`;
+  const selected = new Map();
+  let type = options.type || 'thumbnail';
+  let align = options.align || 'none';
+
+  // Start URL, with the remembered filter when that setting is on.
+  let startUrl = options.modal;
+
+  if (options.remember) {
+    try {
+      const saved = JSON.parse(window.sessionStorage.getItem(filterKey) || '{}');
+      Object.keys(saved).forEach((name) => {
+        startUrl += `&${encodeURIComponent(name)}=${encodeURIComponent(saved[name])}`;
+      });
+    } catch (e) {
+      // No remembered filter.
+    }
+  }
+
   const dialog = new JoomlaDialog({
     popupType: 'iframe',
-    src: options.modal,
+    src: startUrl,
     textHeader: options.title,
     popupButtons: [
-      ...[['images', options.modal], ['upload', options.upload], ['category', options.category]]
+      ...[['images', startUrl], ['upload', options.upload], ['category', options.category]]
         .filter(([, url]) => url)
         .map(([key, url]) => ({
-          label: options.text[key],
+          label: text[key],
           className: 'button btn btn-secondary',
           location: 'header',
           onClick: () => {
@@ -37,64 +73,212 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
           },
         })),
       {
-      label: '',
-      ariaLabel: 'Close',
-      className: 'button-close btn-close',
-      data: { buttonClose: '', dialogClose: '' },
-      location: 'header',
+        label: '',
+        ariaLabel: 'Close',
+        className: 'button-close btn-close',
+        data: { buttonClose: '', dialogClose: '' },
+        location: 'header',
       },
     ],
   });
 
-  let type = options.type || 'thumbnail';
+  const insertItems = (items) => {
+    if (items.length) {
+      editor.replaceSelection(items.map(([id, title]) => build(id, title, type, align)).join(' '));
+    }
+    dialog.close();
+  };
+
+  const updateButton = (doc) => {
+    const btn = doc.getElementById('joombu-insert');
+
+    if (btn) {
+      btn.textContent = `${text.insert} (${selected.size})`;
+      btn.disabled = selected.size === 0;
+    }
+  };
+
+  const select = (doc, id, labelText, options2, current, onChange) => {
+    const wrap = doc.createElement('div');
+    wrap.className = 'd-flex align-items-center gap-2';
+    const label = doc.createElement('label');
+    label.textContent = labelText;
+    const sel = doc.createElement('select');
+    sel.className = 'form-select w-auto';
+    sel.id = id;
+    label.htmlFor = id;
+    options2.forEach(([value, name]) => {
+      const o = doc.createElement('option');
+      o.value = value;
+      o.textContent = name;
+      o.selected = value === current;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', () => onChange(sel.value));
+    wrap.append(label, sel);
+
+    return wrap;
+  };
+
+  // Bar at the bottom: size, alignment and the insert button.
+  const ensureBar = (doc) => {
+    if (doc.getElementById('joombu-bar')) {
+      updateButton(doc);
+
+      return;
+    }
+
+    const bar = doc.createElement('div');
+    bar.id = 'joombu-bar';
+    bar.className = 'd-flex flex-wrap align-items-center gap-3 p-2 border-top bg-body';
+    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:1000;';
+    bar.append(
+      select(doc, 'joombu-size', text.size, ['thumbnail', 'detail', 'original'].map((t) => [t, text[t]]), type, (v) => { type = v; }),
+      select(doc, 'joombu-align', text.align, ['none', 'left', 'right', 'center'].map((a) => [a, text[`align_${a}`]]), align, (v) => { align = v; })
+    );
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.id = 'joombu-insert';
+    btn.className = 'btn btn-primary ms-auto';
+    btn.addEventListener('click', () => insertItems([...selected.entries()]));
+    bar.appendChild(btn);
+    doc.body.appendChild(bar);
+    doc.body.style.paddingBottom = '70px';
+    updateButton(doc);
+  };
+
+  const saveFilter = (doc) => {
+    const data = {};
+    doc.querySelectorAll('[name^="filter["], [name^="list["]').forEach((el) => {
+      if (el.name && !/limitstart|\[select\]/.test(el.name)) {
+        data[el.name] = el.value;
+      }
+    });
+    window.sessionStorage.setItem(filterKey, JSON.stringify(data));
+  };
+
+  // Warns when an image with the same name seems to be uploaded already.
+  const checkDuplicates = async (doc, files) => {
+    const found = [];
+
+    for (const file of files) {
+      const base = file.name.replace(/\.[a-z0-9]{2,5}$/i, '');
+      // eslint-disable-next-line no-await-in-loop
+      const html = await (await fetch(`${options.modal}&filter[search]=${encodeURIComponent(base)}&list[limit]=10`, { credentials: 'same-origin' })).text();
+      const list = new DOMParser().parseFromString(html, 'text/html');
+
+      list.querySelectorAll('.button-select[data-image-value]').forEach((a) => {
+        if (a.dataset.imageValue !== '0' && norm(a.dataset.imageTitle || '') === norm(file.name)) {
+          found.push(`${file.name} (ID ${a.dataset.imageValue})`);
+        }
+      });
+    }
+
+    let box = doc.getElementById('joombu-dup');
+
+    if (!found.length) {
+      if (box) {
+        box.remove();
+      }
+
+      return;
+    }
+
+    if (!box) {
+      box = doc.createElement('div');
+      box.id = 'joombu-dup';
+      box.className = 'alert alert-warning m-2';
+      box.setAttribute('role', 'alert');
+      doc.body.insertBefore(box, doc.body.firstChild);
+    }
+
+    box.textContent = `${text.duplicate}: ${found.join(', ')}`;
+  };
+
+  const hookUpload = (doc) => {
+    if (doc.documentElement.dataset.joombuDup) {
+      return;
+    }
+
+    doc.documentElement.dataset.joombuDup = '1';
+    doc.addEventListener('change', (e) => {
+      if (e.target && e.target.type === 'file' && e.target.files.length) {
+        checkDuplicates(doc, [...e.target.files]);
+      }
+    }, true);
+    doc.addEventListener('drop', (e) => {
+      if (e.dataTransfer && e.dataTransfer.files.length) {
+        checkDuplicates(doc, [...e.dataTransfer.files]);
+      }
+    }, true);
+  };
 
   const hook = () => {
     const frame = dialog.querySelector('iframe');
     const doc = frame && frame.contentDocument;
 
-    if (!doc) {
+    if (!doc || !doc.body) {
+      return;
+    }
+
+    hookUpload(doc);
+
+    // Image list only.
+    if (!doc.getElementById('imageList')) {
       return;
     }
 
     const form = doc.getElementById('adminForm');
+
     if (form && form.action.indexOf('required=') === -1) {
-      form.action += (form.action.indexOf('?') === -1 ? '?' : '&') + 'required=1';
+      form.action += `${form.action.indexOf('?') === -1 ? '?' : '&'}required=1`;
     }
 
-    if (!doc.getElementById('joombu-size') && doc.body && doc.getElementById('adminForm')) {
-      const bar = doc.createElement('div');
-      bar.className = 'd-flex align-items-center gap-2 p-2';
-      const label = doc.createElement('label');
-      label.htmlFor = 'joombu-size';
-      label.textContent = options.text.size;
-      const select = doc.createElement('select');
-      select.id = 'joombu-size';
-      select.className = 'form-select w-auto';
-      ['thumbnail', 'detail', 'original'].forEach((t) => {
-        const o = doc.createElement('option');
-        o.value = t;
-        o.textContent = options.text[t];
-        o.selected = t === type;
-        select.appendChild(o);
-      });
-      select.addEventListener('change', () => { type = select.value; });
-      bar.append(label, select);
-      doc.body.insertBefore(bar, doc.body.firstChild);
+    // Hide the "No image" button, it has no use here.
+    doc.querySelectorAll('.button-select[data-image-value="0"]').forEach((el) => (el.closest('div') ? el.closest('div').remove() : el.remove()));
+
+    if (options.remember) {
+      saveFilter(doc);
     }
 
-    doc.querySelectorAll('.button-select[data-image-value="0"]').forEach((el) => el.closest('div') ? el.closest('div').remove() : el.remove());
+    ensureBar(doc);
 
     doc.querySelectorAll('.button-select:not([data-joombu])').forEach((el) => {
       el.setAttribute('data-joombu', '1');
+      const id = el.getAttribute('data-image-value');
+      const title = el.getAttribute('data-image-title') || '';
+
+      if (!id || id === '0') {
+        return;
+      }
+
+      const box = doc.createElement('input');
+      box.type = 'checkbox';
+      box.className = 'form-check-input me-2';
+      box.checked = selected.has(id);
+      box.setAttribute('aria-label', title);
+      box.addEventListener('change', () => {
+        if (box.checked) {
+          selected.set(id, title);
+        } else {
+          selected.delete(id);
+        }
+        updateButton(doc);
+      });
+      el.parentNode.insertBefore(box, el);
+
       el.addEventListener('click', (e) => {
         e.preventDefault();
-        const id = el.getAttribute('data-image-value');
-        const title = el.getAttribute('data-image-title') || '';
 
-        if (id && id !== '0') {
-          insert(editor, id, title, type);
+        // With checked images a click on a title only toggles it, otherwise it inserts that image.
+        if (selected.size > 0) {
+          box.checked = !box.checked;
+          box.dispatchEvent(new Event('change'));
+
+          return;
         }
-        dialog.close();
+
+        insertItems([[id, title]]);
       });
     });
   };
@@ -102,6 +286,7 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
   dialog.addEventListener('joomla-dialog:load', () => {
     const frame = dialog.querySelector('iframe');
     hook();
+
     if (frame && !frame.dataset.joombu) {
       frame.dataset.joombu = '1';
       frame.addEventListener('load', hook);
