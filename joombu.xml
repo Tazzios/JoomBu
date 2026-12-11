@@ -85,6 +85,12 @@
           <option value="0">JNO</option>
           <option value="1">JYES</option>
         </field>
+        <field name="cat_type" type="list" default="" label="PLG_JOOMBU_FIELD_IMAGETYPE">
+          <option value="">PLG_JOOMBU_TYPE_DEFAULT</option>
+          <option value="thumbnail">PLG_JOOMBU_TYPE_THUMBNAIL</option>
+          <option value="detail">PLG_JOOMBU_TYPE_DETAIL</option>
+          <option value="original">PLG_JOOMBU_TYPE_ORIGINAL</option>
+        </field>
         <field name="cat_limit" type="number" min="0" default="" label="PLG_JOOMBU_LIMIT" />
         <field name="cat_columns" type="number" min="0" default="" label="PLG_JOOMBU_COLUMNS" />
       </fieldset>

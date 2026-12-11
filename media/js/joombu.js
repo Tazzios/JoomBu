@@ -269,6 +269,10 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
       opts.push('shuffle=1');
     }
 
+    if (doc.getElementById('joombu-cat-type').value) {
+      opts.push(`type=${doc.getElementById('joombu-cat-type').value}`);
+    }
+
     if (val('joombu-limit') > 0) {
       opts.push(`limit=${val('joombu-limit')}`);
     }
@@ -304,7 +308,11 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
         checkField(doc, 'joombu-shuffle', text.shuffle)
       );
 
-      display.append(numberField(doc, 'joombu-limit', text.limit), numberField(doc, 'joombu-columns', text.columns));
+      display.append(
+        select(doc, 'joombu-cat-type', text.size, [['', text.type_default], ...['thumbnail', 'detail', 'original'].map((t) => [t, text[t]])], def.type || '', () => {}),
+        numberField(doc, 'joombu-limit', text.limit),
+        numberField(doc, 'joombu-columns', text.columns)
+      );
       const catBtn = doc.createElement('button');
       catBtn.type = 'button';
       catBtn.id = 'joombu-cat-insert';
