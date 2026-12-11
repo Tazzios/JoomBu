@@ -225,9 +225,9 @@ JoomlaEditorButton.registerAction('joombu', (editor) => {
         warn.textContent = topValue > 0 && limitValue > topValue ? text.warn_limit : '';
       };
 
-      ['joombu-top', 'joombu-limit'].forEach((id) => doc.getElementById(id) && doc.getElementById(id).addEventListener('input', refresh));
       doc.body.appendChild(bar);
       doc.body.style.paddingBottom = '110px';
+      ['joombu-top', 'joombu-limit'].forEach((id) => doc.getElementById(id) && doc.getElementById(id).addEventListener('input', refresh));
       refresh();
     }
 
